@@ -413,9 +413,9 @@ Where a key works:
 Without a key, or when the key no longer works, a lost answer cannot be told from a request that was not accepted:
 find the order in `customer-order/list` before you place it again.
 
-**Orders of the site.** The partner orders for its own recipients and pays from the deposit:
+**Orders of the site.** The partner orders for its own recipients and pays from the deposit, or lets the customer pay:
 `delivery/calculate` (and `delivery/pick-up-point/list` for pick-up methods) → `order/create` with `external_id` →
-`order/pay` → `order/show`, `order/list`. `balance/show` shows the deposit in each currency (`RUB`, `USD`, `EUR`).
+`order/pay` or `order/payment/start` → `order/show`, `order/list`. `balance/show` shows the deposit in each currency (`RUB`, `USD`, `EUR`).
 `balance/operation/list` takes `date_from` and `date_to` as `YYYY-MM-DD`; both days are included, and days are
 counted in Moscow time (UTC+3).
 
@@ -450,9 +450,52 @@ transfer against a bill, in the account of the site owner at https://store.4part
    credit with `type: adjustment`. Top up in advance: `order/pay` with too little deposit gives 409
    `deposit-insufficient` and charges nothing.
 
-You collect payments from your recipients yourself, with your own payment provider; 4Partners gets only `deposit_due`
-from the deposit. Do not take a payment for an order of the site through the payment terminal of 4Partners: such a
-payment marks the order paid at its full price, and `order/pay` then gives 409 `order-already-paid`.
+An order is paid once, in one of two ways:
+
+- **From the deposit.** You collect payments from your recipients yourself, with your own payment provider, and
+  `order/pay` charges `deposit_due` from the deposit.
+- **By the customer.** The customer pays the order through a payment terminal of 4Partners (a merchant account of
+  4Partners at the provider, set up for your site by 4Partners; ask your manager to connect one). The money goes to
+  4Partners; your reward is described below.
+
+**Payment by the customer.** `payment_providers` of the order lists the providers you can use: `tbank`, and
+`cloudpayments` for orders in `RUB`. It is empty for a paid or canceled order and when your site has no terminal of
+4Partners. Only orders placed by you (`source: partner`) are paid this way: an order of a customer of your site is paid
+by the customer with `payment_url` of `customer-order/*`, its `payment_providers` is empty and `order/payment/start`
+gives 409 `conflict`. Call `order/payment/start` from your server with the server key and pass only `url` or `widget` to the
+browser of the customer.
+
+- `tbank` gives `type: redirect`: open `url`, the payment page of the bank, until `expires_at` (24 hours). A repeated
+  call while the link is alive returns it unchanged; new `success_url` and `fail_url` are not applied. The bank opens
+  `success_url` or `fail_url` as passed, without parameters (by default — pages set by 4Partners in the terminal):
+  put the order id into the URL yourself. Both are `https` or a scheme of your app, as `return_url` of
+  `customer-order/create`.
+- `cloudpayments` gives `type: widget`, the parameters of the CloudPayments widget. Load
+  `https://widget.cloudpayments.ru/bundles/cloudpayments.js` and call
+  `new cp.CloudPayments().pay('charge', {publicId: widget.public_id, description: widget.description, amount:
+  Number(widget.amount), currency: widget.currency, invoiceId: widget.invoice_id, accountId: widget.account_id, data:
+  {CloudPayments: {CustomerReceipt: widget.receipt}}}, callbacks)`. The provider checks the amount against the order
+  before the charge. After a failure the customer may pay again with the same parameters; they do not expire.
+- The provider sends the fiscal receipt to the email or the phone of the recipient. An order without both gives 422;
+  only orders placed before both became required can lack them.
+- The provider confirms the payment to 4Partners directly; you do not set up any notifications. There is no
+  notification to you: the page after the bank and `onSuccess` of the widget are not a confirmation. Poll `is_paid`
+  with `order/show` (`order/batch-show` for many orders) every 5–10 s while the customer waits; the bank usually
+  confirms within a minute.
+- 502 means the provider did not create the payment and nothing is charged: repeat in a minute or offer another
+  provider.
+
+**Money of a payment by the customer.** The customer pays `total_price`, the prices of your order with delivery.
+4Partners keeps the partner price of the items with the delivery (`deposit_due`), the acquiring fee and customs duty;
+the rest is your reward. It is counted in the report of delivered orders, by the date of delivery, and paid out to
+you by your agreement with 4Partners, as for the orders of customers of your site.
+
+**Paid twice, canceled, returned.** Whoever pays first pays the order: after a payment by the customer `order/pay`
+gives 409 `order-already-paid`, and after `order/pay` `order/payment/start` gives the same. The 409 protects only the
+calls of the API: a customer who has already opened the payment page or the widget can still pay after `order/pay`,
+or pay twice in two tabs. Such a payment is returned to the card of the customer by the bank on the request of your
+manager with the order id. Canceling an order paid by the customer does not return the money automatically either:
+4Partners returns it through the bank; the API does not show the refund.
 
 **Assortment and catalog of the site** (server key). `source/store/list` → `source/store-rubric/list` →
 `stock/product/id/list` with `store_id` and `rubric_id` → `product/rubric/link` to rubrics of the site tree

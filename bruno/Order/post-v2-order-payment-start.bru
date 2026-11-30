@@ -1,0 +1,35 @@
+meta {
+  name: Start a payment by the customer
+  type: http
+  seq: 7
+  tags: [
+    Order
+  ]
+}
+
+post {
+  url: {{baseUrl}}/v2/order/payment/start
+  body: json
+  auth: inherit
+}
+
+body:json {
+  {
+    "order_id": {{orderId}},
+    "provider": "tbank",
+    "success_url": "https://example.com/paid",
+    "fail_url": "https://example.com/failed"
+  }
+}
+
+assert {
+  res.status: eq 200
+  res.body.timestamp: isDefined
+  res.body.error: isDefined
+  res.body.data: isDefined
+  res.body.meta: isDefined
+}
+
+docs {
+  The customer pays the order through a payment provider of 4Partners instead of the deposit; the order becomes paid when the provider confirms the payment to 4Partners. Only for orders placed by the partner (`source: partner`): an order of a customer is paid by the customer with `payment_url` of `customer-order/*`, its `payment_providers` is empty and this operation gives 409 `/api/problems/conflict`. Call it from your server with the server key and pass only `url` or `widget` to the browser of the customer. Take `provider` from `payment_providers` of the order. `tbank` gives `type: redirect`: open `url`, the payment page of the bank, until `expires_at` (24 hours); a repeated call while the link is alive returns it unchanged, new `success_url`/`fail_url` are not applied; after `expires_at` a call gives a new link. The bank opens `success_url` or `fail_url` as passed, without parameters (by default — the pages set by 4Partners in the terminal): put the order id into the URL yourself and show the result from `is_paid`, not from the page. `cloudpayments` gives `type: widget`, the parameters of the CloudPayments widget (`RUB` only); `success_url` and `fail_url` are ignored. The widget callback `onSuccess` is not a confirmation: poll `is_paid`; after a failure the customer may pay again with the same parameters. There is no notification: poll `is_paid` with `order/show` (`order/batch-show` for many orders) every 5–10 s while the customer waits. The receipt goes to the email or the phone of the recipient. Errors: 409 `/api/problems/order-canceled`; 409 `/api/problems/order-already-paid` (paid by the customer or from the deposit, nothing started); 422 with `pointer` `#/provider` — the provider is not in `payment_providers`; 422 `/api/problems/business-rule` — the recipient has neither email nor phone (only orders placed before both became required); 502 — the provider did not create the payment, nothing is charged: repeat in a minute or offer another provider.
+}

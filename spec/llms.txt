@@ -140,13 +140,14 @@ Reference data of the site: delivery countries, delivery methods, settlements.
 
 ## Order
 
-The partner (site owner) places, pays from its deposit and cancels orders; a package gives the link to the passport form for the recipient.
+The partner (site owner) places and cancels orders; an order is paid from the deposit or by the customer through a payment provider of 4Partners; a package gives the link to the passport form for the recipient.
 
 - `POST /v2/order/batch-show` (`order_batch_show`): List orders by ids
 - `POST /v2/order/cancel` (`order_cancel`): Cancel an order
 - `POST /v2/order/create` (`order_create`): Place an order
 - `POST /v2/order/list` (`order_list`): List orders of the site
 - `POST /v2/order/pay` (`order_pay`): Pay an order from the deposit
+- `POST /v2/order/payment/start` (`order_payment_start`): Start a payment by the customer
 - `POST /v2/order/show` (`order_show`): Show an order
 
 ## Delivery

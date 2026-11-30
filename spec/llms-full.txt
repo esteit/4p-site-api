@@ -2964,7 +2964,7 @@ Errors:
 
 ## Order
 
-The partner (site owner) places, pays from its deposit and cancels orders; a package gives the link to the passport form for the recipient.
+The partner (site owner) places and cancels orders; an order is paid from the deposit or by the customer through a payment provider of 4Partners; a package gives the link to the passport form for the recipient.
 
 ### List orders by ids
 
@@ -3027,6 +3027,7 @@ Response 200, `data` (array of objects):
 - `packages[].items[].price` (string): Price per unit in the order currency, decimal string.
 - `packages[].passport_status` (string or null): Passport of the recipient required by customs: `missing` — not filled, `pending` — under review, `confirmed`, `problem` — rejected, fill in again; `null` — the delivery method needs no passport.
 - `packages[].passport_link` (string or null): Link to the passport form: send it to the recipient, who fills in the passport; `null` — no passport is needed now.
+- `payment_providers` (array of string: `tbank` | `cloudpayments`)
 
 Errors:
 - 400: `/api/problems/bad-request`
@@ -3096,6 +3097,7 @@ Response 200, `data`:
 - `packages[].items[].price` (string): Price per unit in the order currency, decimal string.
 - `packages[].passport_status` (string or null): Passport of the recipient required by customs: `missing` — not filled, `pending` — under review, `confirmed`, `problem` — rejected, fill in again; `null` — the delivery method needs no passport.
 - `packages[].passport_link` (string or null): Link to the passport form: send it to the recipient, who fills in the passport; `null` — no passport is needed now.
+- `payment_providers` (array of string: `tbank` | `cloudpayments`)
 
 Errors:
 - 400: `/api/problems/bad-request`
@@ -3172,6 +3174,7 @@ Response 201, `data`:
 - `order.packages[].items` (array of object): Items of the package.
 - `order.packages[].passport_status` (string or null): Passport of the recipient required by customs: `missing` — not filled, `pending` — under review, `confirmed`, `problem` — rejected, fill in again; `null` — the delivery method needs no passport.
 - `order.packages[].passport_link` (string or null): Link to the passport form: send it to the recipient, who fills in the passport; `null` — no passport is needed now.
+- `order.payment_providers` (array of string: `tbank` | `cloudpayments`)
 - `replayed` (boolean): `true` — the request repeats an earlier one with the same `external_id`, items, delivery method, pick-up point and currency (the recipient is not compared): no new order is placed, the earlier order is returned with status 200 (a new order gives 201).
 
 Errors:
@@ -3249,6 +3252,7 @@ Response 200, `data` (array of objects):
 - `packages[].items[].price` (string): Price per unit in the order currency, decimal string.
 - `packages[].passport_status` (string or null): Passport of the recipient required by customs: `missing` — not filled, `pending` — under review, `confirmed`, `problem` — rejected, fill in again; `null` — the delivery method needs no passport.
 - `packages[].passport_link` (string or null): Link to the passport form: send it to the recipient, who fills in the passport; `null` — no passport is needed now.
+- `payment_providers` (array of string: `tbank` | `cloudpayments`)
 
 Errors:
 - 400: `/api/problems/bad-request`
@@ -3319,6 +3323,7 @@ Response 200, `data`:
 - `packages[].items[].price` (string): Price per unit in the order currency, decimal string.
 - `packages[].passport_status` (string or null): Passport of the recipient required by customs: `missing` — not filled, `pending` — under review, `confirmed`, `problem` — rejected, fill in again; `null` — the delivery method needs no passport.
 - `packages[].passport_link` (string or null): Link to the passport form: send it to the recipient, who fills in the passport; `null` — no passport is needed now.
+- `payment_providers` (array of string: `tbank` | `cloudpayments`)
 
 Errors:
 - 400: `/api/problems/bad-request`
@@ -3327,6 +3332,41 @@ Errors:
 - 404: `/api/problems/not-found`
 - 409: `/api/problems/order-canceled`, `/api/problems/order-already-paid`, `/api/problems/order-shipped`, `/api/problems/conflict`, `/api/problems/deposit-insufficient`
 - 422: `/api/problems/validation-error`, `/api/problems/delivery-unavailable`, `/api/problems/business-rule`
+- 429: `/api/problems/too-many-requests`
+
+### Start a payment by the customer
+
+`POST /v2/order/payment/start` · `order_payment_start` · token: site (`X-Auth-Token`)
+
+The customer pays the order through a payment provider of 4Partners instead of the deposit; the order becomes paid when the provider confirms the payment to 4Partners. Only for orders placed by the partner (`source: partner`): an order of a customer is paid by the customer with `payment_url` of `customer-order/*`, its `payment_providers` is empty and this operation gives 409 `/api/problems/conflict`. Call it from your server with the server key and pass only `url` or `widget` to the browser of the customer. Take `provider` from `payment_providers` of the order. `tbank` gives `type: redirect`: open `url`, the payment page of the bank, until `expires_at` (24 hours); a repeated call while the link is alive returns it unchanged, new `success_url`/`fail_url` are not applied; after `expires_at` a call gives a new link. The bank opens `success_url` or `fail_url` as passed, without parameters (by default — the pages set by 4Partners in the terminal): put the order id into the URL yourself and show the result from `is_paid`, not from the page. `cloudpayments` gives `type: widget`, the parameters of the CloudPayments widget (`RUB` only); `success_url` and `fail_url` are ignored. The widget callback `onSuccess` is not a confirmation: poll `is_paid`; after a failure the customer may pay again with the same parameters. There is no notification: poll `is_paid` with `order/show` (`order/batch-show` for many orders) every 5–10 s while the customer waits. The receipt goes to the email or the phone of the recipient. Errors: 409 `/api/problems/order-canceled`; 409 `/api/problems/order-already-paid` (paid by the customer or from the deposit, nothing started); 422 with `pointer` `#/provider` — the provider is not in `payment_providers`; 422 `/api/problems/business-rule` — the recipient has neither email nor phone (only orders placed before both became required); 502 — the provider did not create the payment, nothing is charged: repeat in a minute or offer another provider.
+
+Body:
+- `order_id` (integer, required, 1..2147483647): Order id (O).
+- `provider` (string: `tbank` | `cloudpayments`, required): Payment provider from `payment_providers` of the order: `tbank` or `cloudpayments`.
+- `success_url` (string or null): `tbank`: where the bank sends the customer after a successful payment, as passed, without parameters; `https` or a scheme of the app, the rules of `return_url` of `customer-order/create`. By default — the page set by 4Partners in the terminal.
+- `fail_url` (string or null): `tbank`: where the bank sends the customer after a failed payment; the same rules as `success_url`. Ignored for `cloudpayments`.
+
+Response 200, `data`:
+- `provider` (string: `tbank` | `cloudpayments`)
+- `type` (string: `redirect` | `widget`)
+- `url` (string or null): `redirect`: the payment page of the bank, 24 hours from its creation.
+- `expires_at` (string or null): `redirect`: the bank accepts the payment on `url` until this time; then call `order/payment/start` again for a new link.
+- `widget` (object): `widget`: parameters of the widget; they do not expire, a repeated call returns the same.
+- `widget.public_id` (string): `publicId` of the terminal.
+- `widget.description` (string): `description` of the payment.
+- `widget.amount` (string): `amount`, decimal string in `currency`: the total of the order.
+- `widget.currency` (string): `currency`, `RUB`.
+- `widget.invoice_id` (string): `invoiceId`: the id 4Partners matches the payment by; pass it as is, do not parse it.
+- `widget.account_id` (string): `accountId`: the email (otherwise the phone) of the recipient.
+- `widget.receipt` (object)
+
+Errors:
+- 400: `/api/problems/bad-request`
+- 401: `/api/problems/unauthorized`
+- 403: `/api/problems/forbidden`, `/api/problems/site-token-required`
+- 404: `/api/problems/not-found`
+- 409: `/api/problems/order-canceled`, `/api/problems/order-already-paid`, `/api/problems/conflict`
+- 422: `/api/problems/validation-error`, `/api/problems/business-rule`
 - 429: `/api/problems/too-many-requests`
 
 ### Show an order
@@ -3390,6 +3430,7 @@ Response 200, `data`:
 - `packages[].items[].price` (string): Price per unit in the order currency, decimal string.
 - `packages[].passport_status` (string or null): Passport of the recipient required by customs: `missing` — not filled, `pending` — under review, `confirmed`, `problem` — rejected, fill in again; `null` — the delivery method needs no passport.
 - `packages[].passport_link` (string or null): Link to the passport form: send it to the recipient, who fills in the passport; `null` — no passport is needed now.
+- `payment_providers` (array of string: `tbank` | `cloudpayments`)
 
 Errors:
 - 400: `/api/problems/bad-request`

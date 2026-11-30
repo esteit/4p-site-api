@@ -23849,6 +23849,398 @@
         ]
       }
     },
+    "/v2/order/payment/start": {
+      "post": {
+        "operationId": "order_payment_start",
+        "tags": [
+          "Order"
+        ],
+        "responses": {
+          "200": {
+            "description": "PartnerOrderPaymentStart resource",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "timestamp",
+                    "error",
+                    "data",
+                    "meta"
+                  ],
+                  "properties": {
+                    "timestamp": {
+                      "type": "string",
+                      "format": "date-time",
+                      "description": "Response time."
+                    },
+                    "error": {
+                      "type": "boolean",
+                      "const": false,
+                      "description": "Always `false` in a successful response; `true` in an error (`application/problem+json`)."
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/PartnerOrderPaymentStart"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/ResponseMeta"
+                    }
+                  }
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Request id: the one sent in the request if it looks like an id, otherwise generated.",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "X-RateLimit-Limit": {
+                "description": "Requests allowed per window of 1 minute.",
+                "schema": {
+                  "type": "integer"
+                }
+              },
+              "X-RateLimit-Remaining": {
+                "description": "Requests left in the current window.",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
+            "links": {}
+          },
+          "400": {
+            "description": "Malformed request.\n\nPossible `type`:\n- [`/api/problems/bad-request`](/api/problems/bad-request) — Malformed request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Request id: the one sent in the request if it looks like an id, otherwise generated.",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "X-RateLimit-Limit": {
+                "description": "Requests allowed per window of 1 minute.",
+                "schema": {
+                  "type": "integer"
+                }
+              },
+              "X-RateLimit-Remaining": {
+                "description": "Requests left in the current window.",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
+            "x-problem-types": [
+              "/api/problems/bad-request"
+            ]
+          },
+          "401": {
+            "description": "Authentication required.\n\nPossible `type`:\n- [`/api/problems/unauthorized`](/api/problems/unauthorized) — Authentication required",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Request id: the one sent in the request if it looks like an id, otherwise generated.",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "X-RateLimit-Limit": {
+                "description": "Requests allowed per window of 1 minute.",
+                "schema": {
+                  "type": "integer"
+                }
+              },
+              "X-RateLimit-Remaining": {
+                "description": "Requests left in the current window.",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
+            "x-problem-types": [
+              "/api/problems/unauthorized"
+            ]
+          },
+          "403": {
+            "description": "Access denied.\n\nPossible `type`:\n- [`/api/problems/forbidden`](/api/problems/forbidden) — Access denied\n- [`/api/problems/site-token-required`](/api/problems/site-token-required) — Site token required",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Request id: the one sent in the request if it looks like an id, otherwise generated.",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "X-RateLimit-Limit": {
+                "description": "Requests allowed per window of 1 minute.",
+                "schema": {
+                  "type": "integer"
+                }
+              },
+              "X-RateLimit-Remaining": {
+                "description": "Requests left in the current window.",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
+            "x-problem-types": [
+              "/api/problems/forbidden",
+              "/api/problems/site-token-required"
+            ]
+          },
+          "404": {
+            "description": "Resource not found.\n\nPossible `type`:\n- [`/api/problems/not-found`](/api/problems/not-found) — Resource not found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Request id: the one sent in the request if it looks like an id, otherwise generated.",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "X-RateLimit-Limit": {
+                "description": "Requests allowed per window of 1 minute.",
+                "schema": {
+                  "type": "integer"
+                }
+              },
+              "X-RateLimit-Remaining": {
+                "description": "Requests left in the current window.",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
+            "x-problem-types": [
+              "/api/problems/not-found"
+            ]
+          },
+          "409": {
+            "description": "Conflict with the current state.\n\nPossible `type`:\n- [`/api/problems/order-canceled`](/api/problems/order-canceled) — Order is canceled\n- [`/api/problems/order-already-paid`](/api/problems/order-already-paid) — Order is already paid\n- [`/api/problems/conflict`](/api/problems/conflict) — Conflict with the current state",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Request id: the one sent in the request if it looks like an id, otherwise generated.",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "X-RateLimit-Limit": {
+                "description": "Requests allowed per window of 1 minute.",
+                "schema": {
+                  "type": "integer"
+                }
+              },
+              "X-RateLimit-Remaining": {
+                "description": "Requests left in the current window.",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
+            "x-problem-types": [
+              "/api/problems/order-canceled",
+              "/api/problems/order-already-paid",
+              "/api/problems/conflict"
+            ]
+          },
+          "422": {
+            "description": "Request validation failed, or a business rule rejected the request (`type` names the rule, `pointer` the value).\n\nPossible `type`:\n- [`/api/problems/validation-error`](/api/problems/validation-error) — Request validation failed\n- [`/api/problems/business-rule`](/api/problems/business-rule) — Rejected by a business rule",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/ValidationProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/Problem"
+                    }
+                  ]
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Request id: the one sent in the request if it looks like an id, otherwise generated.",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "X-RateLimit-Limit": {
+                "description": "Requests allowed per window of 1 minute.",
+                "schema": {
+                  "type": "integer"
+                }
+              },
+              "X-RateLimit-Remaining": {
+                "description": "Requests left in the current window.",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
+            "x-problem-types": [
+              "/api/problems/validation-error",
+              "/api/problems/business-rule"
+            ]
+          },
+          "502": {
+            "description": "Error.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Request id: the one sent in the request if it looks like an id, otherwise generated.",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "X-RateLimit-Limit": {
+                "description": "Requests allowed per window of 1 minute.",
+                "schema": {
+                  "type": "integer"
+                }
+              },
+              "X-RateLimit-Remaining": {
+                "description": "Requests left in the current window.",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests.\n\nPossible `type`:\n- [`/api/problems/too-many-requests`](/api/problems/too-many-requests) — Too many requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RateLimitProblem"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Request id: the one sent in the request if it looks like an id, otherwise generated.",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "X-RateLimit-Limit": {
+                "description": "Requests allowed per window of 1 minute.",
+                "schema": {
+                  "type": "integer"
+                }
+              },
+              "X-RateLimit-Remaining": {
+                "description": "Requests left in the current window.",
+                "schema": {
+                  "type": "integer"
+                }
+              },
+              "Retry-After": {
+                "description": "Seconds to wait before the next request.",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
+            "x-problem-types": [
+              "/api/problems/too-many-requests"
+            ]
+          },
+          "default": {
+            "description": "Error. The body follows RFC 9457, `type` names the kind of problem.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Request id: the one sent in the request if it looks like an id, otherwise generated.",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "X-RateLimit-Limit": {
+                "description": "Requests allowed per window of 1 minute.",
+                "schema": {
+                  "type": "integer"
+                }
+              },
+              "X-RateLimit-Remaining": {
+                "description": "Requests left in the current window.",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Start a payment by the customer",
+        "description": "The customer pays the order through a payment provider of 4Partners instead of the deposit; the order becomes paid when the provider confirms the payment to 4Partners. Only for orders placed by the partner (`source: partner`): an order of a customer is paid by the customer with `payment_url` of `customer-order/*`, its `payment_providers` is empty and this operation gives 409 `/api/problems/conflict`. Call it from your server with the server key and pass only `url` or `widget` to the browser of the customer. Take `provider` from `payment_providers` of the order. `tbank` gives `type: redirect`: open `url`, the payment page of the bank, until `expires_at` (24 hours); a repeated call while the link is alive returns it unchanged, new `success_url`/`fail_url` are not applied; after `expires_at` a call gives a new link. The bank opens `success_url` or `fail_url` as passed, without parameters (by default — the pages set by 4Partners in the terminal): put the order id into the URL yourself and show the result from `is_paid`, not from the page. `cloudpayments` gives `type: widget`, the parameters of the CloudPayments widget (`RUB` only); `success_url` and `fail_url` are ignored. The widget callback `onSuccess` is not a confirmation: poll `is_paid`; after a failure the customer may pay again with the same parameters. There is no notification: poll `is_paid` with `order/show` (`order/batch-show` for many orders) every 5–10 s while the customer waits. The receipt goes to the email or the phone of the recipient. Errors: 409 `/api/problems/order-canceled`; 409 `/api/problems/order-already-paid` (paid by the customer or from the deposit, nothing started); 422 with `pointer` `#/provider` — the provider is not in `payment_providers`; 422 `/api/problems/business-rule` — the recipient has neither email nor phone (only orders placed before both became required); 502 — the provider did not create the payment, nothing is charged: repeat in a minute or offer another provider.",
+        "parameters": [],
+        "requestBody": {
+          "description": "Request: start a payment by the customer.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StartPartnerOrderPaymentCommand"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "SiteToken": []
+          }
+        ]
+      }
+    },
     "/v2/order/show": {
       "post": {
         "operationId": "order_show",
@@ -41071,6 +41463,48 @@
           }
         }
       },
+      "CloudPaymentsWidget": {
+        "type": "object",
+        "required": [
+          "public_id",
+          "description",
+          "amount",
+          "currency",
+          "invoice_id",
+          "account_id",
+          "receipt"
+        ],
+        "properties": {
+          "public_id": {
+            "description": "`publicId` of the terminal.",
+            "type": "string"
+          },
+          "description": {
+            "description": "`description` of the payment.",
+            "type": "string"
+          },
+          "amount": {
+            "description": "`amount`, decimal string in `currency`: the total of the order.",
+            "type": "string"
+          },
+          "currency": {
+            "description": "`currency`, `RUB`.",
+            "type": "string"
+          },
+          "invoice_id": {
+            "description": "`invoiceId`: the id 4Partners matches the payment by; pass it as is, do not parse it.",
+            "type": "string"
+          },
+          "account_id": {
+            "description": "`accountId`: the email (otherwise the phone) of the recipient.",
+            "type": "string"
+          },
+          "receipt": {
+            "type": "object",
+            "additionalProperties": true
+          }
+        }
+      },
       "ConfirmCustomerSignInCommand": {
         "type": "object",
         "required": [
@@ -44394,7 +44828,8 @@
           "deposit_due",
           "deposit_currency",
           "external_id",
-          "packages"
+          "packages",
+          "payment_providers"
         ],
         "properties": {
           "id": {
@@ -44512,6 +44947,16 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/PartnerOrderPackage"
+            }
+          },
+          "payment_providers": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "tbank",
+                "cloudpayments"
+              ]
             }
           }
         }
@@ -44733,6 +45178,61 @@
             "type": [
               "string",
               "null"
+            ]
+          }
+        }
+      },
+      "PartnerOrderPaymentStart": {
+        "type": "object",
+        "required": [
+          "provider",
+          "type",
+          "url",
+          "expires_at",
+          "widget"
+        ],
+        "properties": {
+          "provider": {
+            "type": "string",
+            "enum": [
+              "tbank",
+              "cloudpayments"
+            ]
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "redirect",
+              "widget"
+            ]
+          },
+          "url": {
+            "readOnly": true,
+            "description": "`redirect`: the payment page of the bank, 24 hours from its creation.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "expires_at": {
+            "readOnly": true,
+            "description": "`redirect`: the bank accepts the payment on `url` until this time; then call `order/payment/start` again for a new link.",
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "widget": {
+            "readOnly": true,
+            "description": "`widget`: parameters of the widget; they do not expire, a repeated call returns the same.",
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CloudPaymentsWidget"
+              },
+              {
+                "type": "null"
+              }
             ]
           }
         }
@@ -47790,6 +48290,44 @@
           }
         }
       },
+      "StartPartnerOrderPaymentCommand": {
+        "type": "object",
+        "required": [
+          "order_id",
+          "provider"
+        ],
+        "properties": {
+          "order_id": {
+            "minimum": 1,
+            "description": "Order id (O).",
+            "type": "integer",
+            "format": "int32",
+            "maximum": 2147483647
+          },
+          "provider": {
+            "enum": [
+              "tbank",
+              "cloudpayments"
+            ],
+            "description": "Payment provider from `payment_providers` of the order: `tbank` or `cloudpayments`.",
+            "type": "string"
+          },
+          "success_url": {
+            "description": "`tbank`: where the bank sends the customer after a successful payment, as passed, without parameters; `https` or a scheme\nof the app, the rules of `return_url` of `customer-order/create`. By default — the page set by 4Partners in the terminal.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "fail_url": {
+            "description": "`tbank`: where the bank sends the customer after a failed payment; the same rules as `success_url`. Ignored for `cloudpayments`.",
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
       "ThemeView": {
         "type": "object",
         "required": [
@@ -49721,7 +50259,7 @@
     },
     {
       "name": "Order",
-      "description": "The partner (site owner) places, pays from its deposit and cancels orders; a package gives the link to the passport form for the recipient."
+      "description": "The partner (site owner) places and cancels orders; an order is paid from the deposit or by the customer through a payment provider of 4Partners; a package gives the link to the passport form for the recipient."
     },
     {
       "name": "Delivery",
