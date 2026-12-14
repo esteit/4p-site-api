@@ -30,5 +30,5 @@ docs {
   - It finds an order of the same site and the same customer or guest. The key of another customer or guest places a new order; a refreshed customer token or a renewed guest token of the same customer or guest keeps the key working.
   - It works for a day from the first order placed with it; later the same key places a new order. Do not repeat it a day or more after the first try: check `List my orders` first.
   - After a guest signs in, the key of the guest no longer finds the order: the order is in `List my orders` of the customer.
-  - The key is a runtime variable of Bruno: it is lost when Bruno closes. After that, check `List my orders` before you place the order again, or set `customerOrderIdempotencyKey` by hand to the key of the lost try.
+  - The key is a runtime variable of Bruno: save it separately before closing Bruno. After that, check `List my orders` before you place the order again, or set `customerOrderIdempotencyKey` by hand to the key of the lost try.
 }

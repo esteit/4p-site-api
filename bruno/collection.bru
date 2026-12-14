@@ -83,13 +83,15 @@ tests {
 docs {
   4Partners Site API v2: the catalog (`Stock` — read products, prices and stock; `Product` — manage products), content, settings and orders of a partner site, and the path of its customers from sign-in to an order.
 
-  The collection shows scenarios and working requests, not the full contract. The full models of responses, enums and the error types of each operation (`x-problem-types` of its responses) are in the OpenAPI spec: `spec/openapi.json` and `spec/llms-full.txt` of this repository, `{{baseUrl}}/v2.jsonopenapi`, and the API reference (Scalar) at `{{baseUrl}}/v2`. The `docs` of a request mostly repeat the description of its operation; requests added for a scenario step describe that step.
+  The collection shows scenarios and working requests, not the full contract. The full models of responses, enums and the error types of each operation (`x-problem-types` of its responses) are in the OpenAPI spec: `{{baseUrl}}/v2.jsonopenapi`, and the API reference (Scalar) at `{{baseUrl}}/v2`. The `docs` of a request mostly repeat the description of its operation. Requests added for a scenario step describe that step.
 
   ## Requests
 
-  Every operation is `POST {{baseUrl}}/v2/<group>/<entity>/<action>` with a JSON body (`Content-Type: application/json`); an operation without parameters takes `{}`. Body keys are `snake_case`. An unknown key gives 422. Ids go in the body, never in the path.
+  Each request in this collection uses `POST {{baseUrl}}/v2/…` with a JSON body (`Content-Type: application/json`); an operation without parameters takes `{}`. Body keys are `snake_case`. An unknown key gives 422. Ids go in the body, never in the path.
 
   ## Collection variables
+
+  Set testExternalOrderId for each new test order. Reuse it only to retry that order. Set testBrandId explicitly before editing or hiding a brand.
 
   - `baseUrl`: the API host without `/v2`, `https://api.4partners.io`. The requests add `/v2/...` themselves: `{{baseUrl}}/v2/stock/product/show` is `https://api.4partners.io/v2/stock/product/show`.
   - `siteToken` (secret): a site key, server or app (see «Authorization»); ask your 4Partners manager for it. With a server key every request outside the customer folders runs; with an app key only the requests listed for it. The customer folders send `customerToken` instead.
@@ -98,8 +100,8 @@ docs {
   - `confirmationId`: filled by `Customer_Auth / Register a customer by email` and `Sign a customer in by phone`, used by `Confirm the sign-in or sign-up with the code`.
   - `guestToken`: filled by `Customer_Auth / Get a guest token`, lives 90 days.
   - `customerPassword`, `customerNewPassword`: set them yourself for `Customer_Account / Change the password`.
-  - `productId`, `productVariationId`, `rubricId`, `deliveryMethodId`, `pickUpDeliveryMethodId`: a product, a product variation, a rubric, a delivery method and a pick-up delivery method of your site for the `Stock`, `Product` and order examples. `Customer_Cart` replaces `pickUpDeliveryMethodId` with a method of a package of the cart.
-  - `brandId`: filled by `Brand / List brands with products on the site`, used by `Brand` and `Rubric` brand requests. `createdRubricId`: filled by `Rubric / Create a rubric`, used by update, move, activate, deactivate and delete of `Rubric`. `storeId`: filled by `Source / List source stores`. `aspectId`, `aspectParamId`: filled by `Stock / List search facets`, used by `Aspect`.
+  - `productId`, `productVariationId`, `rubricId`, `deliveryMethodId`, `pickUpDeliveryMethodId`: a product, a product variation, a rubric, a delivery method and a pick-up delivery method of your site for the `Stock`, `Product` and order examples. `Customer_Cart` saves its own `cartPickUpDeliveryMethodId` for the selected package and leaves `pickUpDeliveryMethodId` unchanged.
+  - `brandId`: filled by `Brand / List brands with products on the site`, used by brand lookups. `createdRubricId`: filled by `Rubric / Create a rubric`, used by update, move, activate, deactivate and delete of `Rubric`. `storeId`: filled by `Source / List source stores`. `aspectId`, `aspectParamId`: filled by `Stock / List search facets`, used by `Aspect`.
   - `courierDeliveryMethodId`, `cartPickUpDeliveryMethodId`, `paymentMethodId`: filled with `packageId` after `Customer_Cart / Show the checkout` and every `checkout/update`. `customerOrderIdempotencyKey`: made by `Customer_Order / Place the order` before its first try, dropped after 201 or 422.
   - `cityId`: a settlement id (KLADR) from `Dictionary / Search settlements`, for `Delivery` and `Order / Place an order`.
   - `orderId`: filled by `Order / Place an order`, used by pay, show and cancel.
@@ -111,7 +113,7 @@ docs {
 
   ## Authorization
 
-  - Server key in `X-Auth-Token`: every group except the customer ones.
+  - Server key in `X-Auth-Token` for all groups except `Customer_Account`, `Customer_Cart` and `Customer_Order`. Use it for `Customer_Auth` too.
   - App key in `X-Auth-Token`, for a mobile app or browser code: reading the storefront (`Stock`, `Aspect`; `Rubric / List rubrics of the site`, `Search rubrics of the site`, `Show a rubric`, `List filter aspects of a rubric`, `Show a brand in a rubric`; `Brand / List brands with products on the site`, `Search brands`, `Show a brand`; `Content / List the blocks of the home page`, `Resolve a storefront link`, `List articles`, `Show an article`, `List article tags`, `List article types`; `Settings / List site variations`, `Show a site variation`), `Dictionary`, `Delivery / Calculate delivery`, `Delivery / List pick-up points` and `Customer_Auth`. Other operations give 403 `site-token-required`: its `detail` says that the operation needs a server key.
   - Customer token in `X-Customer-Auth-Token`: `Customer_Account`, `Customer_Cart`, `Customer_Order`. The folders send it themselves.
   - Guest token from `Customer_Auth / Get a guest token`, in the same `X-Customer-Auth-Token`: `Customer_Cart`, the address requests of `Customer_Account`, `Customer_Order` except `Cancel my order`, and `Dictionary`. The profile, password and order cancel requests give 403 `customer-token-required` to a guest.
@@ -123,7 +125,7 @@ docs {
 
   - your server: the server key in `X-Auth-Token`;
   - an app or browser: the app key in `X-Auth-Token` for the storefront, `Dictionary`, `Delivery` and `Customer_Auth`;
-  - a signed-in customer: the customer token in `X-Customer-Auth-Token` for `Customer_*` (the site key of `Customer_Auth` is not needed there);
+  - a signed-in customer: the customer token in `X-Customer-Auth-Token` for `Customer_Account`, `Customer_Cart` and `Customer_Order`. Keep the site or app key for `Customer_Auth`;
   - a guest: the guest token in the same `X-Customer-Auth-Token`.
 
   Every 401 has the type `unauthorized`: a missing or expired token, a wrong password, a wrong code. What to do depends on the request and the session:
@@ -167,7 +169,7 @@ docs {
   2. `Source / List rubrics of a source store` → a rubric of the source store.
   3. `Stock / List product ids of the site` with `store_id` and `rubric_id`: products of that rubric.
   4. `Rubric / Create a rubric` in the site tree (`Rubric / Deactivate a rubric` to fill it before showing) or take one from `Rubric / List rubrics of the site`.
-  5. `Product / Link products to rubrics`: 202, done in the background within minutes, without a task status; the `Product` folder says how to see that it is done.
+  5. `Product / Link products to rubrics`: 202, done in the background, without a task status; the `Product` folder says how to see that it is done.
   6. `Rubric / Activate a rubric`, then `Product / Set the main rubric of products`: the main rubric must be active.
 
   **Catalog management** (server key).
@@ -212,7 +214,7 @@ docs {
 
   ## Successful response
 
-  A JSON envelope: `timestamp`, `error` (always `false`), `data` (the result: an object, or an array for lists), `meta` (`request_id`, `usage` with the request limit state). A 204 response (the deletes except `customer-cart/item/delete` and `customer-cart/promo-code/delete`, `customer-auth/sign-out`, `customer-auth/password/reset`) has no body: its request id is in the `X-Request-Id` header. A field without a value comes as `null`, it is never omitted. Money is a decimal string with two digits (`"65095.00"`), country codes are ISO 3166-1 alpha-2 in upper case (`RU`; input is accepted in any case). Lists with pages take `page` (from 1) and `per_page` (its limit and default are in the spec of each operation; 0 gives 422) and return `meta.pager`. Lists with a cursor return `data.next_cursor`; pass it as `cursor` for the next page.
+  A JSON envelope: `timestamp`, `error` (always `false`), `data` (the result: an object, or an array for lists), `meta` (`request_id`, `usage` with the request limit state). A 204 response (the deletes except `customer-cart/item/delete` and `customer-cart/promo-code/delete`, `customer-auth/sign-out`, `customer-auth/password/reset`) has no body: its request id is in the `X-Request-Id` header. Check the response schema for nullable and optional fields. Money is a decimal string with two digits (`"65095.00"`), country codes are ISO 3166-1 alpha-2 in upper case (`RU`; input is accepted in any case). Lists with pages take `page` (from 1) and `per_page` (its limit and default are in the spec of each operation; 0 gives 422) and return `meta.pager`. Lists with a cursor return `data.next_cursor`; pass it as `cursor` for the next page.
 
   ## Errors
 
@@ -226,7 +228,7 @@ docs {
 
   ## Language
 
-  `Accept-Language: en` or `ru`, English by default. It sets the language of `title`, `detail` and validation texts; the response has `Content-Language`.
+  `Accept-Language: en` or `ru`, English by default. It sets the language of `title`, `detail` and validation texts; the error response has `Content-Language`.
 
   ## Region
 
@@ -240,5 +242,5 @@ docs {
 
   ## Request id
 
-  Every response has `X-Request-Id`. Send your own to trace a request, and give it when you report a problem.
+  Every response has `X-Request-Id`. Use 16 to 64 ASCII letters, digits or hyphens for your own id. Otherwise the API generates one. Report the id returned in the response.
 }

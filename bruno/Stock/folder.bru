@@ -33,7 +33,7 @@ docs {
   | A variation that cannot be ordered now | `available: false`, `quantity: 0`, `unavailable_reason` | the same |
   | No offer of the site for the country | `price: null`, `unavailable_reason: no_offer` | the same |
   
-  Stock `99` means an offer whose supplier does not pass stock: the quantity is unknown, not 99 pieces. `order/create` does not limit such an offer; the customer cart allows up to 99.
+  The API reports `99` when a supplier does not report stock. A tracked offer can also have exactly 99 units. The cart uses the reported quantity as its limit. `order/create` checks the actual stock when known.
   
   **Storefront**
   

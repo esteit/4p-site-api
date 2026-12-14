@@ -15,7 +15,7 @@ post {
 
 body:json {
   {
-    "query": "Москва Тверская 1",
+    "query": "{{testAddressQuery}}",
     "country": "RU",
     "count": 10
   }
@@ -30,5 +30,7 @@ assert {
 }
 
 docs {
+  Set `testAddressQuery` to an address fragment in the spelling used by the local directory.
+
   Addresses for what the customer typed, in the fields of `customer-account/address/create`: in Russia with `city_id` (KLADR of the settlement), elsewhere with `city_name`. Russia, Belarus, Kazakhstan and Uzbekistan get full addresses down to the house and flat; other countries get mostly settlements and streets. `country` must be one the site delivers to (`dictionary/country/list`), else 422 `country-not-delivered`. If the suggestion service fails, the list is empty: let the customer type the address.
 }

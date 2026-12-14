@@ -23,6 +23,8 @@ body:json {
 script:post-response {
   if (res.getStatus() === 201 && res.body.data && res.body.data.id) {
     bru.setVar("createdRubricId", res.body.data.id);
+  } else {
+    bru.deleteVar("createdRubricId");
   }
 }
 

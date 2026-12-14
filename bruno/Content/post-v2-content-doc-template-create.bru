@@ -25,7 +25,7 @@ body:json {
 }
 
 script:pre-request {
-  // `{{ content }}` в теле Bruno принял бы за свою переменную — собираем строку здесь
+  // Build the template here so Bruno does not interpolate the content placeholder.
   const body = req.getBody();
   body.html = '<div class="bruno-example">' + '{' + '{ content }' + '}' + '</div>';
   req.setBody(body);

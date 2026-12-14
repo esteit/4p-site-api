@@ -29,9 +29,14 @@ assert {
 }
 
 script:post-response {
-  if (res.getStatus() === 200 && res.body.data && res.body.data.items.length) {
-    const item = res.body.data.items.find((i) => i.product_variation_id === Number(bru.getEnvVar("productVariationId"))) || res.body.data.items[0];
+  const variationId = Number(bru.getVar("productVariationId") ?? bru.getEnvVar("productVariationId"));
+  const item = res.getStatus() === 200 && res.body.data
+    ? res.body.data.items.find((i) => i.product_variation_id === variationId)
+    : null;
+  if (item) {
     bru.setVar("cartItemId", item.id);
+  } else {
+    bru.deleteVar("cartItemId");
   }
 }
 
