@@ -50098,7 +50098,7 @@
           },
           "required": {
             "type": "object",
-            "description": "Only in 403: what access is missing. `kind`: `acl` (with `code` of the permission), `role` (with `role`) or `target` (the user cannot be managed by you).",
+            "description": "Only in 403: what access is missing. `kind`: `acl` (with `code` of the permission; an operation open by any of several permissions adds them all in `any_of`, `code` is the first), `role` (with `role`) or `target` (the user cannot be managed by you).",
             "properties": {
               "kind": {
                 "type": "string",
@@ -50112,6 +50112,18 @@
                 "type": "string",
                 "examples": [
                   "supplier.supplier.list"
+                ]
+              },
+              "any_of": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "examples": [
+                  [
+                    "marketplace.ozon_category.list",
+                    "marketplace.ozon_rubric_setting.link"
+                  ]
                 ]
               },
               "role": {
