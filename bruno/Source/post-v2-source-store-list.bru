@@ -18,6 +18,9 @@ body:json {
 }
 
 script:post-response {
+  bru.deleteVar("storeId");
+  bru.deleteVar("sourceRubricId");
+  bru.deleteVar("sourceProductId");
   if (res.getStatus() === 200 && res.body.data && res.body.data.length) {
     bru.setVar("storeId", res.body.data[0].id);
   }
@@ -32,5 +35,5 @@ assert {
 }
 
 docs {
-  Source stores available for mapping the catalogue of the site: their rubric trees are in `source/store-rubric/list`, products of a source rubric — `stock/product/id/list` with `store_id`. The body is an empty object.
+  Source stores available for mapping the catalogue of the site: their rubric trees are in `source/store-rubric/list`, search their products with `stock/product/search` and `store_id`. The body is an empty object.
 }

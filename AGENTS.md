@@ -47,6 +47,10 @@ Instructions for an AI agent that calls 4Partners Site API v2 on behalf of a par
 
 - Do not guess or construct ids. Take them from the list or search operations of the same site: `stock/product/id/list`,
   `stock/product/search`, `rubric/list`, `order/list`, `customer-account/address/list` and others.
+- For source-store products, take `store_id` from `source/store/list` and source rubric ids from
+  `source/store-rubric/list`. Use a server key and pass the same `store_id` to stock search and card requests.
+  Use `on_site: false` to find products to add. Take destination rubric ids from the authenticated site’s
+  `rubric/list`. After `product/rubric/link` returns 202, use a source card to check `on_site`.
 - On 404 or 422, `detail` usually names the operation that returns valid values. Call it and use an id from its answer.
 
 ## Errors

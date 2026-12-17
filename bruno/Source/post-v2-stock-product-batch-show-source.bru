@@ -1,0 +1,30 @@
+meta {
+  name: Show source products by ids
+  type: http
+  seq: 5
+  tags: [
+    Source
+  ]
+}
+
+post {
+  url: {{baseUrl}}/v2/stock/product/batch-show
+  body: json
+  auth: inherit
+}
+
+body:json {
+  {
+    "store_id": {{storeId}},
+    "product_ids": [{{sourceProductId}}]
+  }
+}
+
+assert {
+  res.status: eq 200
+  res.body.data: isDefined
+}
+
+docs {
+  Replace `product_ids` with up to 100 ids from this source. Cards appear in request order. Ids outside the source are skipped.
+}

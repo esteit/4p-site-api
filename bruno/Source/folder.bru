@@ -8,5 +8,7 @@ auth {
 }
 
 docs {
-  Source stores whose products a site can take. `List source stores` → `storeId` (the first store) → `List rubrics of a source store` of that store. Then `Stock / List product ids of the site` with `store_id` and a `rubric_id` of the source store gives its products: put the ids into the body of that request by hand.
+  Use the site’s server key. Run List source stores to set `storeId`, then List rubrics of a source store to set `sourceRubricId`. Search unlinked source products sets `sourceProductId` from the first result. The next two requests read cards with current prices and stock for your site.
+
+  To add a product, take the destination rubric from Rubric / List rubrics and enter the chosen `product_ids` and destination `rubric_ids` in Product / Link products to rubrics. After processing, run Show source product again and check `on_site`.
 }

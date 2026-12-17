@@ -26,6 +26,14 @@ body:json {
   }
 }
 
+script:post-response {
+  bru.deleteVar("sourceRubricId");
+  bru.deleteVar("sourceProductId");
+  if (res.getStatus() === 200 && res.body.data && res.body.data.length) {
+    bru.setVar("sourceRubricId", res.body.data[0].id);
+  }
+}
+
 assert {
   res.status: eq 200
   res.body.timestamp: isDefined
@@ -35,5 +43,5 @@ assert {
 }
 
 docs {
-  Rubrics of the tree of a source store from `source/store/list` ordered by level, position and id, page by page (`meta.pager`): the whole tree, the children of `parent_id` or all its descendants. Each rubric comes with its ancestors and translations, `local_name` is in the language of `site_variation` of the site of the token; menu flags and partner tags are settings of the rubrics of the site and are not here. `url` is the page on the source store, not on the site of the partner. Products of a source rubric with its subrubrics — `stock/product/id/list` with `store_id` and `rubric_id`; link them to the site tree with `product/rubric/link`. A site that is not a source store gives 404, a `parent_id` of another tree — 422 `rubric-not-in-tree`.
+  Rubrics of the tree of a source store from `source/store/list` ordered by level, position and id, page by page (`meta.pager`): the whole tree, the children of `parent_id` or all its descendants. Each rubric comes with its ancestors and translations, `local_name` is in the language of `site_variation` of the site of the token; menu flags and partner tags are settings of the rubrics of the site and are not here. `url` is the page on the source store, not on the site of the partner. Use `stock/product/search` with `store_id` and `rubric_id` to search a source rubric and its subrubrics. Use `stock/product/id/list` to export ids. A site that is not a source store gives 404, a `parent_id` of another tree — 422 `rubric-not-in-tree`.
 }

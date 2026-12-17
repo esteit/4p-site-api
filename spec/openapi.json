@@ -36916,7 +36916,7 @@
           }
         },
         "summary": "List rubrics of a source store",
-        "description": "Rubrics of the tree of a source store from `source/store/list` ordered by level, position and id, page by page (`meta.pager`): the whole tree, the children of `parent_id` or all its descendants. Each rubric comes with its ancestors and translations, `local_name` is in the language of `site_variation` of the site of the token; menu flags and partner tags are settings of the rubrics of the site and are not here. `url` is the page on the source store, not on the site of the partner. Products of a source rubric with its subrubrics — `stock/product/id/list` with `store_id` and `rubric_id`; link them to the site tree with `product/rubric/link`. A site that is not a source store gives 404, a `parent_id` of another tree — 422 `rubric-not-in-tree`.",
+        "description": "Rubrics of the tree of a source store from `source/store/list` ordered by level, position and id, page by page (`meta.pager`): the whole tree, the children of `parent_id` or all its descendants. Each rubric comes with its ancestors and translations, `local_name` is in the language of `site_variation` of the site of the token; menu flags and partner tags are settings of the rubrics of the site and are not here. `url` is the page on the source store, not on the site of the partner. Search a source rubric and its subrubrics with `stock/product/search` using `store_id` and `rubric_id`. Use `stock/product/id/list` to export ids or `product/rubric/link` to add selected products to your site. A site that is not a source store gives 404, a `parent_id` of another tree — 422 `rubric-not-in-tree`.",
         "parameters": [],
         "requestBody": {
           "description": "Request: list rubrics of a source store.",
@@ -37283,7 +37283,7 @@
           }
         },
         "summary": "List source stores",
-        "description": "Source stores available for mapping the catalogue of the site: their rubric trees are in `source/store-rubric/list`, products of a source rubric — `stock/product/id/list` with `store_id`. The body is an empty object.",
+        "description": "Source stores available for mapping the catalogue of the site: their rubric trees are in `source/store-rubric/list`, find products with `stock/product/search` and `store_id`, or export their ids with `stock/product/id/list`. The body is an empty object.",
         "parameters": [],
         "requestBody": {
           "description": "Request: list source stores.",
@@ -38313,7 +38313,11 @@
                           "name": "24",
                           "aspect_id": 2458
                         }
-                      ]
+                      ],
+                      "on_site": false,
+                      "can_link": true,
+                      "link_denial_reason": null,
+                      "price": "62179.00"
                     }
                   ],
                   "meta": {
@@ -38450,6 +38454,39 @@
               "/api/problems/forbidden"
             ]
           },
+          "404": {
+            "description": "Resource not found.\n\nPossible `type`:\n- [`/api/problems/not-found`](/api/problems/not-found) — Resource not found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Request id: the one sent in the request if it looks like an id, otherwise generated.",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "X-RateLimit-Limit": {
+                "description": "Requests allowed per window of 1 minute.",
+                "schema": {
+                  "type": "integer"
+                }
+              },
+              "X-RateLimit-Remaining": {
+                "description": "Requests left in the current window.",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
+            "x-problem-types": [
+              "/api/problems/not-found"
+            ]
+          },
           "422": {
             "description": "Request validation failed, or a business rule rejected the request (`type` names the rule, `pointer` the value).\n\nPossible `type`:\n- [`/api/problems/validation-error`](/api/problems/validation-error) — Request validation failed\n- [`/api/problems/business-rule`](/api/problems/business-rule) — Rejected by a business rule\n- [`/api/problems/site-variation-unknown`](/api/problems/site-variation-unknown) — Unknown site variation",
             "content": {
@@ -38563,7 +38600,7 @@
           }
         },
         "summary": "List products by ids",
-        "description": "Up to 100 products in the order of `product_ids`, in the format of `stock/product/show`; a repeated id is returned once, an id that is not a positive integer gives 422. Products not in the site tree and unknown ids are left out, products closed for the site come with `closed: true` and no `variations`: take such products off sale.",
+        "description": "Up to 100 products in the order of `product_ids`, in the format of `stock/product/show`; a repeated id is returned once, an id that is not a positive integer gives 422. Products not in the site tree and unknown ids are left out, products closed for the site come with `closed: true` and no `variations`: take such products off sale. With `store_id` and a server key, the batch returns cards of the source tree in the same order, including products not yet linked to the site. Ids outside the requested source are left out. The same conditional fields and `with_partner_price` option as in `stock/product/show` apply.",
         "parameters": [],
         "requestBody": {
           "description": "Request: list products by ids.",
@@ -38573,7 +38610,8 @@
                 "product_ids": [
                   109714,
                   2363
-                ]
+                ],
+                "store_id": 12
               },
               "schema": {
                 "type": "object",
@@ -38607,6 +38645,21 @@
                     "minLength": 2,
                     "maxLength": 2,
                     "description": "Override of the delivery country of the variation, ISO 3166-1 alpha-2 (`dictionary/country/list`): prices and stock for this country in its primary currency on the site; `null` or omitted — the country of the variation."
+                  },
+                  "store_id": {
+                    "type": [
+                      "integer",
+                      "null"
+                    ],
+                    "minimum": 1,
+                    "format": "int32",
+                    "maximum": 2147483647,
+                    "description": "Source store id from `source/store/list`. Omit to read the authenticated site's products."
+                  },
+                  "with_partner_price": {
+                    "type": "boolean",
+                    "default": false,
+                    "description": "Include the authenticated partner's minimum purchase price when browsing a source store."
                   }
                 },
                 "required": [
@@ -39120,7 +39173,11 @@
                           "name": "24",
                           "aspect_id": 2458
                         }
-                      ]
+                      ],
+                      "on_site": false,
+                      "can_link": true,
+                      "link_denial_reason": null,
+                      "price": "62179.00"
                     }
                   ],
                   "meta": {
@@ -39263,8 +39320,41 @@
               "/api/problems/forbidden"
             ]
           },
+          "404": {
+            "description": "Resource not found.\n\nPossible `type`:\n- [`/api/problems/not-found`](/api/problems/not-found) — Resource not found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Request id: the one sent in the request if it looks like an id, otherwise generated.",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "X-RateLimit-Limit": {
+                "description": "Requests allowed per window of 1 minute.",
+                "schema": {
+                  "type": "integer"
+                }
+              },
+              "X-RateLimit-Remaining": {
+                "description": "Requests left in the current window.",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
+            "x-problem-types": [
+              "/api/problems/not-found"
+            ]
+          },
           "422": {
-            "description": "Request validation failed, or a business rule rejected the request (`type` names the rule, `pointer` the value).\n\nPossible `type`:\n- [`/api/problems/validation-error`](/api/problems/validation-error) — Request validation failed\n- [`/api/problems/business-rule`](/api/problems/business-rule) — Rejected by a business rule\n- [`/api/problems/site-variation-unknown`](/api/problems/site-variation-unknown) — Unknown site variation\n- [`/api/problems/rubric-not-in-tree`](/api/problems/rubric-not-in-tree) — Rubric is not in the tree",
+            "description": "Request validation failed, or a business rule rejected the request (`type` names the rule, `pointer` the value).\n\nPossible `type`:\n- [`/api/problems/validation-error`](/api/problems/validation-error) — Request validation failed\n- [`/api/problems/business-rule`](/api/problems/business-rule) — Rejected by a business rule\n- [`/api/problems/rubric-not-in-tree`](/api/problems/rubric-not-in-tree) — Rubric is not in the tree\n- [`/api/problems/site-variation-unknown`](/api/problems/site-variation-unknown) — Unknown site variation",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -39302,8 +39392,8 @@
             "x-problem-types": [
               "/api/problems/validation-error",
               "/api/problems/business-rule",
-              "/api/problems/site-variation-unknown",
-              "/api/problems/rubric-not-in-tree"
+              "/api/problems/rubric-not-in-tree",
+              "/api/problems/site-variation-unknown"
             ]
           },
           "429": {
@@ -39377,15 +39467,16 @@
           }
         },
         "summary": "Search products",
-        "description": "Products of the site found in the search index by text, rubric, brands, aspect values (`param_ids`: OR inside one aspect, AND between aspects), price, stock and discount, page by page (`meta.pager`), in the format of `stock/product/show`: prices and stock are current, not from the index. Every page is the window of the index: a product the index has in stock but the live data does not comes with `available: false` instead of dropping out, and a product closed for the site after the last indexing comes with `closed: true`. Only a product unlinked from the site tree after the last indexing is left out, until the next indexing: then its page is one product shorter and `meta.pager.total`, the count of the index, is larger than the products you get. Stop at `meta.pager.pages`, not at a short page. The storefront hides a product with `available: false` itself; a product without `variations` cannot be sold now. With `sort` by price, products without a current price (`min_price: null`) go last on each page. A product added since the last indexing is not found yet: `stock/product/id/list` reads the database. Facets of the same selection (values with counts, brands, price range) — `stock/facet/list`. Pages go down to 10 000 products: a deeper page (`page` × `per_page` over 10 000) gives 422; to get all products use `stock/product/id/list` and `stock/product/batch-show`.",
+        "description": "Products of the site found in the search index by text, rubric, brands, aspect values (`param_ids`: OR inside one aspect, AND between aspects), price, stock and discount, page by page (`meta.pager`), in the format of `stock/product/show`: prices and stock are current, not from the index. Every page is the window of the index: a product the index has in stock but the live data does not comes with `available: false` instead of dropping out, and a product closed for the site after the last indexing comes with `closed: true`. Only a product unlinked from the site tree after the last indexing is left out, until the next indexing: then its page is one product shorter and `meta.pager.total`, the count of the index, is larger than the products you get. Stop at `meta.pager.pages`, not at a short page. The storefront hides a product with `available: false` itself; a product without `variations` cannot be sold now. With `sort` by price, products without a current price (`min_price: null`) go last on each page. A product added since the last indexing is not found yet: `stock/product/id/list` reads the database. Facets of the same selection (values with counts, brands, price range) — `stock/facet/list`. Pages go down to 10 000 products: a deeper page (`page` × `per_page` over 10 000) gives 422; to get all products use `stock/product/id/list` and `stock/product/batch-show`. With `store_id` and a server key, search the indexed products of the source tree. Get rubric ids from `source/store-rubric/list` for that store. A rubric from another tree gives 422. Set `on_site: false` to find products to add, or `true` to find linked products. The index refreshes after links change; cards use current site membership. Price bounds, price sorting and discounts use the source index in the source store’s primary currency. The returned prices and stock are for the authenticated site and region. Send `in_stock: false` to include indexed source products without stock. Use `stock/product/show` or `stock/product/batch-show` with the same source to preview individual items.",
         "parameters": [],
         "requestBody": {
           "description": "Request: search products.",
           "content": {
             "application/json": {
               "example": {
-                "query": "LG",
+                "store_id": 12,
                 "rubric_id": 632616,
+                "on_site": false,
                 "sort": "price_asc",
                 "page": 1,
                 "per_page": 20
@@ -39515,6 +39606,28 @@
                     "format": "int32",
                     "default": 20,
                     "description": "Page size, 1 to 100, 20 by default."
+                  },
+                  "store_id": {
+                    "type": [
+                      "integer",
+                      "null"
+                    ],
+                    "minimum": 1,
+                    "format": "int32",
+                    "maximum": 2147483647,
+                    "description": "Source store id from `source/store/list`. Omit to read the authenticated site's products."
+                  },
+                  "with_partner_price": {
+                    "type": "boolean",
+                    "default": false,
+                    "description": "Include the authenticated partner's minimum purchase price when browsing a source store."
+                  },
+                  "on_site": {
+                    "type": [
+                      "boolean",
+                      "null"
+                    ],
+                    "description": "With `store_id`, select products linked (true) or not linked (false) to the authenticated site's tree."
                   }
                 }
               }
@@ -39631,7 +39744,12 @@
                         "name": "24",
                         "aspect_id": 2458
                       }
-                    ]
+                    ],
+                    "on_site": false,
+                    "can_link": true,
+                    "link_denial_reason": null,
+                    "price": "62179.00",
+                    "partner_price": "41200.00"
                   },
                   "meta": {
                     "request_id": "01M6GKXT4GC0YVXW693ZWYY9A1",
@@ -39913,7 +40031,7 @@
           }
         },
         "summary": "Show a product",
-        "description": "A product card of the site: name and description in the language of `site_variation` when translated (`locale`), `url` of the page on the site, main `image`, `min_price`, aspects with their `role` and variations. The price of a variation comes from the best active offer of the site for the country at the time of the request — the same offer `order/create` takes — and is the same as in `stock/list`. A product without `variations` (no variation has images and an offer) cannot be sold now: `available: false`, `min_price: null`. A variation that cannot be ordered has `available: false`, stock 0 and `unavailable_reason`; its price stays when there is an offer (`out_of_stock`, `price_over_limit`, `weight_over_limit`) and is `null` without one (`no_offer`). What is the same for all variations (`currency`, `url`, shared properties) is given once on the product. Money is a decimal string with 2 digits after the point (`\"1990.00\"`), country codes are ISO 3166-1 alpha-2 in upper case. A product of the site tree closed for the site (country, brand or rubric restrictions, a manual denial) comes with `closed: true` and no `variations`; a product not in the site tree gives 404.",
+        "description": "A product card of the site: name and description in the language of `site_variation` when translated (`locale`), `url` of the page on the site, main `image`, `min_price`, aspects with their `role` and variations. The price of a variation comes from the best active offer of the site for the country at the time of the request — the same offer `order/create` takes — and is the same as in `stock/list`. A product without `variations` (no variation has images and an offer) cannot be sold now: `available: false`, `min_price: null`. A variation that cannot be ordered has `available: false`, stock 0 and `unavailable_reason`; its price stays when there is an offer (`out_of_stock`, `price_over_limit`, `weight_over_limit`) and is `null` without one (`no_offer`). What is the same for all variations (`currency`, `url`, shared properties) is given once on the product. Money is a decimal string with 2 digits after the point (`\"1990.00\"`), country codes are ISO 3166-1 alpha-2 in upper case. A product of the site tree closed for the site (country, brand or rubric restrictions, a manual denial) comes with `closed: true` and no `variations`; a product not in the site tree gives 404. With `store_id` from `source/store/list`, a server key can preview a product in the source tree before linking it to the site. A product outside that source gives 404. Rubric ids refer to the source tree. Variations show offer details for the authenticated site and region. Use `on_site` for membership and `can_link` with `link_denial_reason` for an estimate based on the site and country before choosing a destination rubric. Destination rubric rules can affect storefront availability after linking. `can_link` does not control acceptance by `product/rubric/link`. `price` repeats `min_price` in `currency`; `with_partner_price: true` adds the minimum purchase price for the authenticated partner among orderable variations, or null if the purchase price cannot be calculated.",
         "parameters": [],
         "requestBody": {
           "description": "Request: show a product.",
@@ -39921,7 +40039,8 @@
             "application/json": {
               "example": {
                 "product_id": 109714,
-                "site_variation": "default"
+                "store_id": 12,
+                "with_partner_price": true
               },
               "schema": {
                 "type": "object",
@@ -39971,6 +40090,21 @@
                     "minLength": 2,
                     "maxLength": 2,
                     "description": "Override of the delivery country of the variation, ISO 3166-1 alpha-2 (`dictionary/country/list`): prices and stock for this country in its primary currency on the site; `null` or omitted — the country of the variation."
+                  },
+                  "store_id": {
+                    "type": [
+                      "integer",
+                      "null"
+                    ],
+                    "minimum": 1,
+                    "format": "int32",
+                    "maximum": 2147483647,
+                    "description": "Source store id from `source/store/list`. Omit to read the authenticated site's products."
+                  },
+                  "with_partner_price": {
+                    "type": "boolean",
+                    "default": false,
+                    "description": "Include the authenticated partner's minimum purchase price when browsing a source store."
                   }
                 }
               }
@@ -46356,6 +46490,40 @@
             "items": {
               "$ref": "#/components/schemas/ProductParamView"
             }
+          },
+          "on_site": {
+            "readOnly": true,
+            "description": "Whether the product is linked to the authenticated site's rubric tree. Only with `store_id`.",
+            "type": "boolean"
+          },
+          "can_link": {
+            "readOnly": true,
+            "description": "Advisory eligibility based on the authenticated site and request country. Destination rubric rules can change storefront availability after linking. Only with `store_id`.",
+            "type": "boolean"
+          },
+          "link_denial_reason": {
+            "readOnly": true,
+            "description": "Preview restriction: `product_restricted`, `brand_restricted` or `country_not_allowed`; null when eligible. Only with `store_id`.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "price": {
+            "readOnly": true,
+            "description": "Lowest current orderable variation price, same as `min_price`. Only with `store_id`.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "partner_price": {
+            "readOnly": true,
+            "description": "Lowest purchase price for the authenticated partner among orderable variations in `currency`; null if a purchase price is unavailable. Only with `store_id` and `with_partner_price: true`.",
+            "type": [
+              "string",
+              "null"
+            ]
           }
         }
       },

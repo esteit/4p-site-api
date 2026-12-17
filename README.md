@@ -1,8 +1,7 @@
 # 4Partners Site API v2
 
 Site API v2 is the API of a 4Partners partner site. Use it to build your own storefront or app on top of the site
-and to sync the site with your systems: the product catalog, the cart and checkout of customers, guest checkout,
-orders of the site, content and settings.
+and to sync your assortment, customer checkout, orders, content and settings with your systems.
 
 - API: `https://api.4partners.io/v2`
 - Interactive documentation: <https://api.4partners.io/v2>
@@ -32,8 +31,7 @@ curl -X POST https://api.4partners.io/v2/stock/product/show \
 ```
 
 - **Envelope.** A successful response is `{timestamp, error, data, meta}`: `error` is `false`, `data` is an object
-  or an array for lists, `meta` has `request_id` and `usage`. A field without a value comes as `null`, it is never
-  left out. A 204 response has no body; its request id is in the `X-Request-Id` header. 204 comes from
+  or an array for lists, `meta` has `request_id` and `usage`. An applicable field without a value comes as `null`. Fields specific to source-store previews appear only when requested. A 204 response has no body; its request id is in the `X-Request-Id` header. 204 comes from
   `rubric/delete`, `content/article/delete`, `content/doc-template/delete`, `settings/theme/delete`,
   `customer-account/address/delete`, `customer-account/profile/delete`, `customer-auth/sign-out` and
   `customer-auth/password/reset`; `customer-cart/item/delete` and `customer-cart/promo-code/delete` return the cart
@@ -65,6 +63,24 @@ curl -X POST https://api.4partners.io/v2/stock/product/show \
   `currency` must be one of that country, but once the checkout has an address in a country the site delivers to,
   the country and currency of the address win. `dictionary/country/detect` only suggests a country and changes
   nothing. `Accept-Language: en` or `ru` changes only the language of error texts, English by default.
+
+## Choose products from a source store
+
+Use your site’s server key for these requests.
+
+1. Get a `store_id` from `source/store/list`. Use `source/store-rubric/list` with that id to find a source rubric.
+2. Search with `stock/product/search`. For example, send `{"store_id":12,"rubric_id":632616,"on_site":false}`
+   with your own ids. The search includes subrubrics and supports text, brands, aspect values, price, stock and
+   discount. Price bounds, price ordering and discounts use indexed values in the source store’s primary currency.
+3. Preview a product with `stock/product/show` and the same `store_id`, or send up to 100 ids to
+   `stock/product/batch-show`. The prices and stock in the cards use your site and the request region.
+   `price` is the minimum retail price among orderable variations in `currency`.
+   `with_partner_price: true` adds the minimum purchase price among orderable variations under your terms.
+   `can_link` and `link_denial_reason` describe site and country restrictions before you choose a destination.
+4. Send the selected `product_ids` and destination `rubric_ids` from your site’s `rubric/list` to
+   `product/rubric/link`. After processing, the destination rubric can affect storefront availability.
+5. After HTTP 202, check `stock/product/show` with the same `store_id` until `on_site` is true.
+   Search results reflect the change after the search index refreshes.
 
 ## Errors
 
@@ -497,9 +513,9 @@ or pay twice in two tabs. Such a payment is returned to the card of the customer
 manager with the order id. Canceling an order paid by the customer does not return the money automatically either:
 4Partners returns it through the bank; the API does not show the refund.
 
-**Assortment and catalog of the site** (server key). `source/store/list` → `source/store-rubric/list` →
-`stock/product/id/list` with `store_id` and `rubric_id` → `product/rubric/link` to rubrics of the site tree
-(`rubric/create`, `rubric/update`, `rubric/move`, `rubric/activate`) → `product/primary-rubric/update`.
+**Assortment** (server key). See [Choose products from a source store](#choose-products-from-a-source-store).
+Manage your site’s rubrics with `rubric/create`, `rubric/update`, `rubric/move` and `rubric/activate`.
+Set the primary rubric of a linked product with `product/primary-rubric/update`.
 `product/rubric/link` and `unlink` answer 202 and finish in the background within minutes, with no task id or status
 request. A link is done when the product comes in `stock/product/id/list` with that `rubric_id` or the rubric is in
 `rubric_ids` of `stock/product/show`; both also count links to subrubrics. An unlink is done when the product is gone

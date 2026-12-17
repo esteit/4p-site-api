@@ -1,0 +1,41 @@
+meta {
+  name: Search unlinked source products
+  type: http
+  seq: 3
+  tags: [
+    Source
+  ]
+}
+
+post {
+  url: {{baseUrl}}/v2/stock/product/search
+  body: json
+  auth: inherit
+}
+
+body:json {
+  {
+    "store_id": {{storeId}},
+    "rubric_id": {{sourceRubricId}},
+    "on_site": false,
+    "in_stock": false,
+    "page": 1,
+    "per_page": 20
+  }
+}
+
+script:post-response {
+  bru.deleteVar("sourceProductId");
+  if (res.getStatus() === 200 && res.body.data.length) {
+    bru.setVar("sourceProductId", res.body.data[0].id);
+  }
+}
+
+assert {
+  res.status: eq 200
+  res.body.data: isDefined
+}
+
+docs {
+  Search a source rubric and its subrubrics for products that have yet to be linked to your site. `on_site: true` searches linked products. The stock and prices returned by each card use your site and region.
+}
