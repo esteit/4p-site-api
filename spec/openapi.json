@@ -50059,6 +50059,13 @@
                 }
               }
             }
+          },
+          "next_cursor": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "description": "Only in a list paged by cursor: pass it as `cursor` for the next page; `null` — this page is the last one."
           }
         }
       },
