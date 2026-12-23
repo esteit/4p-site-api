@@ -2239,8 +2239,8 @@ Response 201, `data`:
 - `styles` (string or null): CSS.
 - `scripts` (string or null): JavaScript.
 - `context` (object or null)
-- `created_at` (string): Created at.
-- `modified_at` (string or null): Modified at.
+- `created_at` (date-time): Created at.
+- `modified_at` (date-time or null): Modified at.
 
 Errors:
 - 400: `/api/problems/bad-request`
@@ -2287,8 +2287,8 @@ Response 200, `data` (array of objects):
 - `name` (string): Template name.
 - `global` (boolean): Shared template of the platform: can be read and assigned, `update` and `delete` give 409.
 - `active` (boolean): Active: an inactive template is skipped on the storefront.
-- `created_at` (string): Created at.
-- `modified_at` (string or null): Modified at.
+- `created_at` (date-time): Created at.
+- `modified_at` (date-time or null): Modified at.
 
 Errors:
 - 400: `/api/problems/bad-request`
@@ -2316,8 +2316,8 @@ Response 200, `data`:
 - `styles` (string or null): CSS.
 - `scripts` (string or null): JavaScript.
 - `context` (object or null)
-- `created_at` (string): Created at.
-- `modified_at` (string or null): Modified at.
+- `created_at` (date-time): Created at.
+- `modified_at` (date-time or null): Modified at.
 
 Errors:
 - 400: `/api/problems/bad-request`
@@ -2353,8 +2353,8 @@ Response 200, `data`:
 - `styles` (string or null): CSS.
 - `scripts` (string or null): JavaScript.
 - `context` (object or null)
-- `created_at` (string): Created at.
-- `modified_at` (string or null): Modified at.
+- `created_at` (date-time): Created at.
+- `modified_at` (date-time or null): Modified at.
 
 Errors:
 - 400: `/api/problems/bad-request`
@@ -2440,7 +2440,7 @@ Response 200, `data`:
 - `id` (integer): Site id.
 - `domain` (string): Domain.
 - `email` (string): Contact email.
-- `subscription_paid_until` (string or null): Until when the subscription of the site owner is paid; `null` — no paid subscription. For information: Site API v2 does not check it.
+- `subscription_paid_until` (date-time or null): Until when the subscription of the site owner is paid; `null` — no paid subscription. For information: Site API v2 does not check it.
 - `shows_out_of_stock_products` (boolean): The storefront of the site shows products without stock (setting `is_show_out_of_stock_products`). When false, `in_stock: false` of `stock/product/search` and `stock/facet/list` finds the same products as `in_stock: true`: the site hides products that are out of stock by the search index.
 - `ai_rules` (array of string): Rules of the master prompt for AI texts.
 - `site_variations` (array of object): Names and phones by site variation (`code` — `site_variation` of other operations).
@@ -3023,7 +3023,7 @@ Response 200, `data` (array of objects):
 - `customer.email` (string or null): Email from the customer profile.
 - `customer.phone` (string or null): Phone from the customer profile.
 - `status` (string): Order status: `new`, `confirmed`, `wait_in_store`, `in_store`, `packed`, `sent`, `delivered`, `canceled`.
-- `created_at` (string): Creation time.
+- `created_at` (date-time): Creation time.
 - `currency` (string): Order currency, e.g. `RUB`.
 - `total_price` (string): Current total of the active items including delivery, decimal string in the order currency.
 - `delivery_price` (string): Current delivery price, decimal string in the order currency; `0.00` once the order is canceled.
@@ -3093,7 +3093,7 @@ Response 200, `data`:
 - `customer.email` (string or null): Email from the customer profile.
 - `customer.phone` (string or null): Phone from the customer profile.
 - `status` (string): Order status: `new`, `confirmed`, `wait_in_store`, `in_store`, `packed`, `sent`, `delivered`, `canceled`.
-- `created_at` (string): Creation time.
+- `created_at` (date-time): Creation time.
 - `currency` (string): Order currency, e.g. `RUB`.
 - `total_price` (string): Current total of the active items including delivery, decimal string in the order currency.
 - `delivery_price` (string): Current delivery price, decimal string in the order currency; `0.00` once the order is canceled.
@@ -3189,7 +3189,7 @@ Response 201, `data`:
 - `order.customer.email` (string or null): Email from the customer profile.
 - `order.customer.phone` (string or null): Phone from the customer profile.
 - `order.status` (string): Order status: `new`, `confirmed`, `wait_in_store`, `in_store`, `packed`, `sent`, `delivered`, `canceled`.
-- `order.created_at` (string): Creation time.
+- `order.created_at` (date-time): Creation time.
 - `order.currency` (string): Order currency, e.g. `RUB`.
 - `order.total_price` (string): Current total of the active items including delivery, decimal string in the order currency.
 - `order.delivery_price` (string): Current delivery price, decimal string in the order currency; `0.00` once the order is canceled.
@@ -3234,8 +3234,8 @@ Body:
 - `status` (string or null, length ≤ 32): Order status, e.g. `new`, `sent`, `canceled`.
 - `source` (string: `partner` | `customer` or null): `partner` — orders placed by the partner via the API, `customer` — by customers of the site.
 - `external_id` (string or null, length ≤ 512): Order id in the partner system, exactly as passed to `order/create`: finds the orders placed with it, canceled ones included.
-- `date_from` (string or null): Created on or after this day.
-- `date_to` (string or null): Created on or before this day.
+- `date_from` (date YYYY-MM-DD or null): Created on or after this day.
+- `date_to` (date YYYY-MM-DD or null): Created on or before this day.
 - `page` (integer, 1..2147483647, default 1): Page number, from 1.
 - `per_page` (integer, 1..100, default 50): Page size.
 
@@ -3248,7 +3248,7 @@ Response 200, `data` (array of objects):
 - `customer.email` (string or null): Email from the customer profile.
 - `customer.phone` (string or null): Phone from the customer profile.
 - `status` (string): Order status: `new`, `confirmed`, `wait_in_store`, `in_store`, `packed`, `sent`, `delivered`, `canceled`.
-- `created_at` (string): Creation time.
+- `created_at` (date-time): Creation time.
 - `currency` (string): Order currency, e.g. `RUB`.
 - `total_price` (string): Current total of the active items including delivery, decimal string in the order currency.
 - `delivery_price` (string): Current delivery price, decimal string in the order currency; `0.00` once the order is canceled.
@@ -3319,7 +3319,7 @@ Response 200, `data`:
 - `customer.email` (string or null): Email from the customer profile.
 - `customer.phone` (string or null): Phone from the customer profile.
 - `status` (string): Order status: `new`, `confirmed`, `wait_in_store`, `in_store`, `packed`, `sent`, `delivered`, `canceled`.
-- `created_at` (string): Creation time.
+- `created_at` (date-time): Creation time.
 - `currency` (string): Order currency, e.g. `RUB`.
 - `total_price` (string): Current total of the active items including delivery, decimal string in the order currency.
 - `delivery_price` (string): Current delivery price, decimal string in the order currency; `0.00` once the order is canceled.
@@ -3389,7 +3389,7 @@ Response 200, `data`:
 - `provider` (string: `tbank` | `cloudpayments`)
 - `type` (string: `redirect` | `widget`)
 - `url` (string or null): `redirect`: the payment page of the bank, 24 hours from its creation.
-- `expires_at` (string or null): `redirect`: the bank accepts the payment on `url` until this time; then call `order/payment/start` again for a new link.
+- `expires_at` (date-time or null): `redirect`: the bank accepts the payment on `url` until this time; then call `order/payment/start` again for a new link.
 - `widget` (object): `widget`: parameters of the widget; they do not expire, a repeated call returns the same.
 - `widget.public_id` (string): `publicId` of the terminal.
 - `widget.description` (string): `description` of the payment.
@@ -3426,7 +3426,7 @@ Response 200, `data`:
 - `customer.email` (string or null): Email from the customer profile.
 - `customer.phone` (string or null): Phone from the customer profile.
 - `status` (string): Order status: `new`, `confirmed`, `wait_in_store`, `in_store`, `packed`, `sent`, `delivered`, `canceled`.
-- `created_at` (string): Creation time.
+- `created_at` (date-time): Creation time.
 - `currency` (string): Order currency, e.g. `RUB`.
 - `total_price` (string): Current total of the active items including delivery, decimal string in the order currency.
 - `delivery_price` (string): Current delivery price, decimal string in the order currency; `0.00` once the order is canceled.
@@ -3578,8 +3578,8 @@ Operations of the deposit of the site owner, newest first, page by page (`meta.p
 Body:
 - `currency` (string or null): Only operations in this currency: `RUB`, `USD` or `EUR`.
 - `type` (string: `order_charge` | `order_refund` | `voucher` | `adjustment` | `other` or null): Only operations of this type.
-- `date_from` (string or null): Only operations made on this day or later, `YYYY-MM-DD`.
-- `date_to` (string or null): Only operations made on this day or earlier, `YYYY-MM-DD`.
+- `date_from` (date YYYY-MM-DD or null): Only operations made on this day or later, `YYYY-MM-DD`.
+- `date_to` (date YYYY-MM-DD or null): Only operations made on this day or earlier, `YYYY-MM-DD`.
 - `page` (integer, 1..2147483647, default 1): Page number, from 1.
 - `per_page` (integer, 1..100, default 50): Page size, 1 to 100, 50 by default.
 
@@ -3588,7 +3588,7 @@ Response 200, `data` (array of objects):
 - `type` (string: `order_charge` | `order_refund` | `voucher` | `adjustment` | `other`): `order_charge` — paid for an order (negative), `order_refund` — returned for an order (positive), `voucher` — a partner voucher, `adjustment` — a top-up or correction by an operator, `other` — other accruals (bonuses).
 - `amount` (string): Signed amount, decimal string: negative — charged from the deposit, positive — added to it.
 - `currency` (string): Currency of the amount: `RUB`, `USD`, `EUR`.
-- `created_at` (string or null): When the operation was made; null for old operations without a date.
+- `created_at` (date-time or null): When the operation was made; null for old operations without a date.
 - `order_id` (integer or null): Order id (`order/show`) for `order_charge` and `order_refund`; null — not related to an order.
 - `note` (string or null): Comment of the operator as written, often in Russian; null — none.
 
@@ -4537,7 +4537,7 @@ Body:
 Response 200, `data`:
 - `id` (integer): Order id (O).
 - `status` (string): Order status: `new`, `confirmed`, `wait_in_store`, `in_store`, `packed`, `sent`, `delivered`, `canceled`.
-- `created_at` (string): Creation time.
+- `created_at` (date-time): Creation time.
 - `currency` (string): Order currency.
 - `total_price` (string): Total of the active items including delivery, decimal string; `0.00` once the order is canceled.
 - `delivery_price` (string): Delivery price, decimal string; `0.00` once the order is canceled.
@@ -4548,7 +4548,7 @@ Response 200, `data`:
 - `payment_method.name` (string): Name in the language of `site_variation` (in `order/*` — the main language of the site); the id when the site has no name for it.
 - `status_history` (array of object): Status changes from the oldest: the order entered `status` at `at`. The history may lag behind `status` by a few minutes; empty when it is not recorded yet or temporarily unavailable.
 - `status_history[].status` (string): Order status entered, the values of `status`.
-- `status_history[].at` (string): When the order entered the status.
+- `status_history[].at` (date-time): When the order entered the status.
 - `packages` (array of object): Packages with delivery and items.
 - `packages[].id` (integer): Package id (P).
 - `packages[].status` (string or null): Package status, the same values as the order status; `null` until the warehouse sets it.
@@ -4635,7 +4635,7 @@ Body:
 Response 200, `data` (array of objects):
 - `id` (integer): Order id (O).
 - `status` (string): Order status: `new`, `confirmed`, `wait_in_store`, `in_store`, `packed`, `sent`, `delivered`, `canceled`.
-- `created_at` (string): Creation time.
+- `created_at` (date-time): Creation time.
 - `currency` (string): Order currency.
 - `total_price` (string): Total of the active items including delivery, decimal string; `0.00` once the order is canceled.
 - `delivery_price` (string): Delivery price, decimal string; `0.00` once the order is canceled.
@@ -4646,7 +4646,7 @@ Response 200, `data` (array of objects):
 - `payment_method.name` (string): Name in the language of `site_variation` (in `order/*` — the main language of the site); the id when the site has no name for it.
 - `status_history` (array of object): Status changes from the oldest: the order entered `status` at `at`. The history may lag behind `status` by a few minutes; empty when it is not recorded yet or temporarily unavailable.
 - `status_history[].status` (string): Order status entered, the values of `status`.
-- `status_history[].at` (string): When the order entered the status.
+- `status_history[].at` (date-time): When the order entered the status.
 - `packages` (array of object): Packages with delivery and items.
 - `packages[].id` (integer): Package id (P).
 - `packages[].status` (string or null): Package status, the same values as the order status; `null` until the warehouse sets it.
@@ -4701,7 +4701,7 @@ Body:
 Response 200, `data`:
 - `id` (integer): Order id (O).
 - `status` (string): Order status: `new`, `confirmed`, `wait_in_store`, `in_store`, `packed`, `sent`, `delivered`, `canceled`.
-- `created_at` (string): Creation time.
+- `created_at` (date-time): Creation time.
 - `currency` (string): Order currency.
 - `total_price` (string): Total of the active items including delivery, decimal string; `0.00` once the order is canceled.
 - `delivery_price` (string): Delivery price, decimal string; `0.00` once the order is canceled.
@@ -4712,7 +4712,7 @@ Response 200, `data`:
 - `payment_method.name` (string): Name in the language of `site_variation` (in `order/*` — the main language of the site); the id when the site has no name for it.
 - `status_history` (array of object): Status changes from the oldest: the order entered `status` at `at`. The history may lag behind `status` by a few minutes; empty when it is not recorded yet or temporarily unavailable.
 - `status_history[].status` (string): Order status entered, the values of `status`.
-- `status_history[].at` (string): When the order entered the status.
+- `status_history[].at` (date-time): When the order entered the status.
 - `packages` (array of object): Packages with delivery and items.
 - `packages[].id` (integer): Package id (P).
 - `packages[].status` (string or null): Package status, the same values as the order status; `null` until the warehouse sets it.
