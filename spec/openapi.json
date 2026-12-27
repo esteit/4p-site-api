@@ -38294,7 +38294,10 @@
                           "property_param_ids": [],
                           "warehouse_country": "DE",
                           "vendor_id": 390,
-                          "external_sku": null
+                          "external_sku": null,
+                          "eans": [
+                            "8806087616867"
+                          ]
                         }
                       ],
                       "aspects": [
@@ -39154,7 +39157,10 @@
                           "property_param_ids": [],
                           "warehouse_country": "DE",
                           "vendor_id": 390,
-                          "external_sku": null
+                          "external_sku": null,
+                          "eans": [
+                            "8806087616867"
+                          ]
                         }
                       ],
                       "aspects": [
@@ -39725,7 +39731,10 @@
                         "property_param_ids": [],
                         "warehouse_country": "DE",
                         "vendor_id": 390,
-                        "external_sku": null
+                        "external_sku": null,
+                        "eans": [
+                          "8806087616867"
+                        ]
                       }
                     ],
                     "aspects": [
@@ -40202,7 +40211,10 @@
                             "property_param_ids": [],
                             "warehouse_country": "DE",
                             "vendor_id": 390,
-                            "external_sku": null
+                            "external_sku": null,
+                            "eans": [
+                              "8806087616867"
+                            ]
                           }
                         ],
                         "aspects": [
@@ -40649,7 +40661,10 @@
                           "property_param_ids": [],
                           "warehouse_country": "DE",
                           "vendor_id": 390,
-                          "external_sku": null
+                          "external_sku": null,
+                          "eans": [
+                            "8806087616867"
+                          ]
                         }
                       ],
                       "aspects": [
@@ -46221,7 +46236,8 @@
           "property_param_ids",
           "warehouse_country",
           "vendor_id",
-          "external_sku"
+          "external_sku",
+          "eans"
         ],
         "properties": {
           "id": {
@@ -46327,6 +46343,14 @@
               "string",
               "null"
             ]
+          },
+          "eans": {
+            "readOnly": true,
+            "description": "EAN barcodes of the variation, the main one first: 13 digits with leading zeros, longer codes as stored. The same item from different countries may have several. Check digits are not verified. Empty — no EAN is known.",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
           }
         }
       },
