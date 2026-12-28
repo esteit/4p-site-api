@@ -38294,6 +38294,7 @@
                           "property_param_ids": [],
                           "warehouse_country": "DE",
                           "vendor_id": 390,
+                          "vendor_name": "Example Supplier",
                           "external_sku": null,
                           "eans": [
                             "8806087616867"
@@ -39157,6 +39158,7 @@
                           "property_param_ids": [],
                           "warehouse_country": "DE",
                           "vendor_id": 390,
+                          "vendor_name": "Example Supplier",
                           "external_sku": null,
                           "eans": [
                             "8806087616867"
@@ -39731,6 +39733,7 @@
                         "property_param_ids": [],
                         "warehouse_country": "DE",
                         "vendor_id": 390,
+                        "vendor_name": "Example Supplier",
                         "external_sku": null,
                         "eans": [
                           "8806087616867"
@@ -40211,6 +40214,7 @@
                             "property_param_ids": [],
                             "warehouse_country": "DE",
                             "vendor_id": 390,
+                            "vendor_name": "Example Supplier",
                             "external_sku": null,
                             "eans": [
                               "8806087616867"
@@ -40661,6 +40665,7 @@
                           "property_param_ids": [],
                           "warehouse_country": "DE",
                           "vendor_id": 390,
+                          "vendor_name": "Example Supplier",
                           "external_sku": null,
                           "eans": [
                             "8806087616867"
@@ -46236,6 +46241,7 @@
           "property_param_ids",
           "warehouse_country",
           "vendor_id",
+          "vendor_name",
           "external_sku",
           "eans"
         ],
@@ -46333,6 +46339,14 @@
             "description": "Vendor id (S) of the offer; `null` without an offer. Offers of one product may come from different vendors.",
             "type": [
               "integer",
+              "null"
+            ]
+          },
+          "vendor_name": {
+            "readOnly": true,
+            "description": "Public name of the vendor of the offer; `4Partners` when the vendor has no public name of its own, `null` without an offer.",
+            "type": [
+              "string",
               "null"
             ]
           },

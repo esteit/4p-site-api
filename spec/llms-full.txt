@@ -154,6 +154,7 @@ Response 200, `data` (array of objects):
 - `variations[].property_param_ids` (array of integer): Ids of property params of this variation that are not in `property_param_ids` of the product, from `params` of the product.
 - `variations[].warehouse_country` (string or null): Country of the warehouse of the offer, ISO 3166-1 alpha-2 in upper case; `null` without an offer.
 - `variations[].vendor_id` (integer or null): Vendor id (S) of the offer; `null` without an offer. Offers of one product may come from different vendors.
+- `variations[].vendor_name` (string or null): Public name of the vendor of the offer; `4Partners` when the vendor has no public name of its own, `null` without an offer.
 - `variations[].external_sku` (string or null): SKU of the external system, only for sites with their own catalogue.
 - `variations[].eans` (array of string): EAN barcodes of the variation, the main one first: 13 digits with leading zeros, longer codes as stored. The same item from different countries may have several. Check digits are not verified. Empty — no EAN is known.
 - `aspects` (array of object): Aspects used by `params`, with `role`: `variant` aspects tell the variations apart, `property` aspects describe them.
@@ -262,6 +263,7 @@ Response 200, `data` (array of objects):
 - `variations[].property_param_ids` (array of integer): Ids of property params of this variation that are not in `property_param_ids` of the product, from `params` of the product.
 - `variations[].warehouse_country` (string or null): Country of the warehouse of the offer, ISO 3166-1 alpha-2 in upper case; `null` without an offer.
 - `variations[].vendor_id` (integer or null): Vendor id (S) of the offer; `null` without an offer. Offers of one product may come from different vendors.
+- `variations[].vendor_name` (string or null): Public name of the vendor of the offer; `4Partners` when the vendor has no public name of its own, `null` without an offer.
 - `variations[].external_sku` (string or null): SKU of the external system, only for sites with their own catalogue.
 - `variations[].eans` (array of string): EAN barcodes of the variation, the main one first: 13 digits with leading zeros, longer codes as stored. The same item from different countries may have several. Check digits are not verified. Empty — no EAN is known.
 - `aspects` (array of object): Aspects used by `params`, with `role`: `variant` aspects tell the variations apart, `property` aspects describe them.
@@ -336,6 +338,7 @@ Response 200, `data`:
 - `variations[].property_param_ids` (array of integer): Ids of property params of this variation that are not in `property_param_ids` of the product, from `params` of the product.
 - `variations[].warehouse_country` (string or null): Country of the warehouse of the offer, ISO 3166-1 alpha-2 in upper case; `null` without an offer.
 - `variations[].vendor_id` (integer or null): Vendor id (S) of the offer; `null` without an offer. Offers of one product may come from different vendors.
+- `variations[].vendor_name` (string or null): Public name of the vendor of the offer; `4Partners` when the vendor has no public name of its own, `null` without an offer.
 - `variations[].external_sku` (string or null): SKU of the external system, only for sites with their own catalogue.
 - `variations[].eans` (array of string): EAN barcodes of the variation, the main one first: 13 digits with leading zeros, longer codes as stored. The same item from different countries may have several. Check digits are not verified. Empty — no EAN is known.
 - `aspects` (array of object): Aspects used by `params`, with `role`: `variant` aspects tell the variations apart, `property` aspects describe them.
@@ -407,6 +410,7 @@ Response 200, `data`:
 - `products[].variations[].property_param_ids` (array of integer): Ids of property params of this variation that are not in `property_param_ids` of the product, from `params` of the product.
 - `products[].variations[].warehouse_country` (string or null): Country of the warehouse of the offer, ISO 3166-1 alpha-2 in upper case; `null` without an offer.
 - `products[].variations[].vendor_id` (integer or null): Vendor id (S) of the offer; `null` without an offer. Offers of one product may come from different vendors.
+- `products[].variations[].vendor_name` (string or null): Public name of the vendor of the offer; `4Partners` when the vendor has no public name of its own, `null` without an offer.
 - `products[].variations[].external_sku` (string or null): SKU of the external system, only for sites with their own catalogue.
 - `products[].variations[].eans` (array of string): EAN barcodes of the variation, the main one first: 13 digits with leading zeros, longer codes as stored. The same item from different countries may have several. Check digits are not verified. Empty — no EAN is known.
 - `products[].aspects` (array of object): Aspects used by `params`, with `role`: `variant` aspects tell the variations apart, `property` aspects describe them.
@@ -483,6 +487,7 @@ Response 200, `data` (array of objects):
 - `variations[].property_param_ids` (array of integer): Ids of property params of this variation that are not in `property_param_ids` of the product, from `params` of the product.
 - `variations[].warehouse_country` (string or null): Country of the warehouse of the offer, ISO 3166-1 alpha-2 in upper case; `null` without an offer.
 - `variations[].vendor_id` (integer or null): Vendor id (S) of the offer; `null` without an offer. Offers of one product may come from different vendors.
+- `variations[].vendor_name` (string or null): Public name of the vendor of the offer; `4Partners` when the vendor has no public name of its own, `null` without an offer.
 - `variations[].external_sku` (string or null): SKU of the external system, only for sites with their own catalogue.
 - `variations[].eans` (array of string): EAN barcodes of the variation, the main one first: 13 digits with leading zeros, longer codes as stored. The same item from different countries may have several. Check digits are not verified. Empty — no EAN is known.
 - `aspects` (array of object): Aspects used by `params`, with `role`: `variant` aspects tell the variations apart, `property` aspects describe them.
